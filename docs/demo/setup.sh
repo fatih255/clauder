@@ -9,6 +9,8 @@ export CLAUDER_HOME=/tmp/clauder-demo
 export TERM=xterm-256color
 # the container runs as root, where claude refuses bypass mode unless told it is a sandbox
 export IS_SANDBOX=1
+# no self-update mid-recording: it swaps the binary out while clauder calls `claude stop`
+export DISABLE_AUTOUPDATER=1
 export PS1='\[\e[38;2;217;119;87m\]$\[\e[0m\] '
 
 REAL_CLAUDE=$(command -v claude)
