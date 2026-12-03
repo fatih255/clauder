@@ -53,9 +53,11 @@ A conversation is not tied to an account. If one account hits its usage limit, y
 the same conversation, with all of its history, as another account. From then on the usage
 counts against that account.
 
-After you pick an account in the menu, `clauder` lists your conversations from every project,
-newest first, in the style of Claude Code's own resume screen. It shows five at a time; move
-down or search to see the rest. `clauder alice -r` opens the same list.
+After you pick an account in the menu, `clauder` lists your conversations in the style of Claude
+Code's own resume screen: first those of the folder you are in, under a "This folder" heading,
+then those of other folders, each group newest first. Conversations open in another terminal
+can't be picked, so they go to the end of their group. It shows five at a time; move down or
+search to see the rest. `clauder alice -r` opens the same list.
 
 Here alice left a conversation running in the background. Picking it as bob stops alice's
 copy, opens the conversation with its history, and bob carries on:

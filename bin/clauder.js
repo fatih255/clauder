@@ -57,6 +57,7 @@ const red = paint('31');
 const yellow = paint('33');
 const bold = paint('1');
 const dim = paint('2');
+const heading = paint('1;38;2;128;128;128'); // bold gray: section headings, apart from the orange selection
 
 const shade = paint('38;2;140;74;51'); // darker orange for the letter shadows
 
@@ -281,7 +282,7 @@ function activeSessions() {
   } catch { return []; }
 }
 
-// Conversation files of this folder, or of every folder, newest first.
+// Conversation files of this folder, or of every folder: this folder's first, each newest first.
 function conversationFiles(all) {
   if (!all) return sessionFiles(process.cwd());
   const root = path.join(os.homedir(), '.claude', 'projects');
@@ -297,12 +298,16 @@ function conversationFiles(all) {
       try { files.push({ id: f.slice(0, -'.jsonl'.length), file, mtime: fs.statSync(file).mtimeMs }); } catch {}
     }
   }
-  return files.sort((a, b) => b.mtime - a.mtime);
+  const here = projectDir(process.cwd()).toLowerCase();
+  const isHere = f => path.dirname(f.file).toLowerCase() === here;
+  return files.sort((a, b) => isHere(b) - isHere(a) || b.mtime - a.mtime);
 }
 
 const MAX_LISTED = 200;
 
-// Conversations for the picker: [{ id, file, mtime, size, title, cwd, branch, bg, open }]
+// Conversations for the picker: [{ id, file, mtime, size, title, cwd, here, branch, bg, open }]
+// Those that ran in this folder (here) come first, then the rest; each group newest first,
+// except that conversations open in another terminal come last in their group.
 function listConversations(all, active) {
   const out = [];
   for (const f of conversationFiles(all)) {
@@ -312,14 +317,16 @@ function listConversations(all, active) {
     let size = 0;
     try { size = fs.statSync(f.file).size; } catch {}
     const a = active.find(s => s.sessionId === f.id);
+    const cwd = meta.cwd || process.cwd();
     out.push({
-      ...f, ...meta, size,
-      cwd: meta.cwd || process.cwd(),
+      ...f, ...meta, size, cwd,
+      here: samePath(cwd, process.cwd()),
       bg: a && a.kind === 'background' ? a : null,
       open: a && a.kind !== 'background' ? a : null,
     });
   }
-  return out;
+  // open in another terminal can't be picked, so those go to the end of their group
+  return out.sort((a, b) => b.here - a.here || !!a.open - !!b.open || b.mtime - a.mtime);
 }
 
 const SHOWN = 5; // conversations on screen at once in the picker
@@ -327,7 +334,7 @@ const NEW = Symbol('new');
 const BACK = Symbol('back');
 
 // Two-line list in the style of claude's own resume screen, with a search box.
-// Shows the conversations of every project, newest first.
+// Shows this folder's conversations first, under their own heading, then those of other folders.
 // Resolves to NEW, BACK (esc) or a conversation from listConversations().
 function pickSession(name, { canGoBack }) {
   return new Promise(resolve => {
@@ -354,7 +361,6 @@ function pickSession(name, { canGoBack }) {
         dim('╭' + '─'.repeat(boxW - 2) + '╮'),
         dim('│ ') + search + ' '.repeat(Math.max(0, boxW - 4 - visWidth(search))) + dim(' │'),
         dim('╰' + '─'.repeat(boxW - 2) + '╯'),
-        '  ' + dim('all projects · new conversations start in ' + path.basename(process.cwd())),
         '',
       ];
       const keys = ['Type to search', 'Enter to start', `Esc to ${st.query ? 'clear' : canGoBack ? 'go back' : 'close'}`];
@@ -368,15 +374,25 @@ function pickSession(name, { canGoBack }) {
       // each conversation takes 3 rows (title, details, gap); keep the selection on screen
       // (-2: one row for the "↓ more" line, one for the cursor's line after the last newline)
       // At most SHOWN at a time, like claude's own resume screen; fewer on a short terminal.
-      const fit = Math.max(1, Math.min(SHOWN, Math.floor((rows - head.length - foot.length - 2) / 3)));
+      // (-4 more: up to two group headings, each with a blank row under it)
+      const fit = Math.max(1, Math.min(SHOWN, Math.floor((rows - head.length - foot.length - 6) / 3)));
       if (st.sel < st.top) st.top = st.sel;
       if (st.sel >= st.top + fit) st.top = st.sel - fit + 1;
       st.top = Math.max(0, Math.min(st.top, Math.max(0, items.length - fit)));
 
       const body = [];
       if (!items.length) body.push('  ' + dim(st.query ? 'No conversations match.' : 'No conversations here yet.'));
+      const isHere = c => c === NEW || c.here;
+      const convs = items.filter(c => c !== NEW);
+      const hereCount = convs.filter(c => c.here).length;
+      const groupHeading = c => isHere(c)
+        ? heading('● This folder · ' + path.basename(process.cwd())) + dim(`  ${hereCount} conversation${hereCount === 1 ? '' : 's'}`)
+        : heading('○ Other folders') + dim(`  ${convs.length - hereCount}`);
       items.slice(st.top, st.top + fit).forEach((c, k) => {
-        const on = st.top + k === st.sel;
+        const i = st.top + k;
+        // a heading where a group starts, and at the top of the window so it's always clear which group this is
+        if (k === 0 || isHere(items[i - 1]) !== isHere(c)) body.push(groupHeading(c), '');
+        const on = i === st.sel;
         const mark = on ? brand('❯ ') : '  ';
         if (c === NEW) {
           body.push(mark + (on ? bold(brand('New conversation')) : 'New conversation'));
@@ -384,11 +400,12 @@ function pickSession(name, { canGoBack }) {
         } else {
           body.push(mark + (on ? bold(brand(c.title)) : c.title));
           const bits = [ago(c.mtime)];
-          if (c.bg) bits.push(yellow('bg · running, will be stopped'));
-          else if (c.open) bits.push(red('open in another terminal'));
-          bits.push(samePath(c.cwd, process.cwd()) ? path.basename(c.cwd) : brand(path.basename(c.cwd)));
+          if (!c.here) bits.push(brand(path.basename(c.cwd)));
           if (c.branch) bits.push(c.branch);
           bits.push(fileSize(c.size));
+          // its state goes last, after the details that say which conversation it is
+          if (c.bg) bits.push(yellow('bg · running, will be stopped'));
+          else if (c.open) bits.push(red('open in another terminal'));
           body.push('  ' + bits.map(b => dim(b)).join(dim(' · ')));
         }
         body.push('');
