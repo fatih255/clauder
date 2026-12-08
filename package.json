@@ -5,6 +5,7 @@
   "bin": {
     "clauder": "bin/clauder.js"
   },
+  "files": ["bin"],
   "license": "MIT",
   "private": true,
   "engines": { "node": ">=18" }

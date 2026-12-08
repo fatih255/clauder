@@ -15,12 +15,15 @@ It is one Node.js file with no dependencies, and it runs on Windows, macOS and L
 You need Node.js 18 or newer.
 
 ```sh
-git clone https://github.com/fatih255/clauder
-cd clauder
-npm link        # puts the `clauder` command on your PATH (downloads nothing)
+npm install -g github:fatih255/clauder
 ```
 
-To uninstall, run `npm unlink -g clauder`.
+This copies `clauder` from GitHub and puts the command on your PATH, so there is no folder to
+keep around. Run the same command again to update, and `npm uninstall -g clauder` to remove it.
+
+If you are changing the code, clone the repo and run `npm link` in it instead. The command then
+runs your copy directly, so it breaks if you move or delete that folder: run `npm link` again
+from the new place.
 
 ## Pick an account
 
