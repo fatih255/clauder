@@ -332,3 +332,26 @@ test("a codex profile's conversations are listed with the name codex gave them",
     [['a', 'fix the build', 'main'], ['b', 'Renamed thread', null]]);
   fs.rmSync(home, { recursive: true, force: true });
 });
+
+test('keys are read in every keyboard mode a program can leave on', () => {
+  const { parse } = require('../lib/keys');
+  const names = text => {
+    const { keys, rest } = parse(text);
+    return keys.map(([str, k]) => (k.ctrl ? 'ctrl+' : '') + (k.meta ? 'alt+' : '') + (str && k.name !== 'space' ? str : k.name)).join(' ') + (rest ? ` |rest ${JSON.stringify(rest)}` : '');
+  };
+  // plain keys, as Node's readline reads them
+  assert.strictEqual(names('\x1b[A\x1b[B\x1bOA\r\x03ab\x7f'), 'up down up return ctrl+c a b backspace');
+  assert.strictEqual(names('\x1b'), ' |rest "\\u001b"'); // a lone Esc waits for the rest
+  assert.strictEqual(names('\x1b\x1b[A'), 'escape up');
+  // kitty keyboard protocol: Esc, Enter, Ctrl+C, an arrow with event types, a key release
+  assert.strictEqual(names('\x1b[27u\x1b[13u\x1b[99;5u\x1b[1;1:1A\x1b[1;1:3A\x1b[97;1:3u'), 'escape return ctrl+c up');
+  // xterm modifyOtherKeys
+  assert.strictEqual(names('\x1b[27;5;99~\x1b[27;1;27~'), 'ctrl+c escape');
+  // Windows Terminal win32-input-mode: down (press, release), Esc, Ctrl+C, the letter q
+  assert.strictEqual(names('\x1b[40;80;0;1;0;1_\x1b[40;80;0;0;0;1_\x1b[27;1;27;1;0;1_\x1b[67;46;3;1;8;1_\x1b[81;16;113;1;0;1_'),
+    'down escape ctrl+c q');
+  // mouse, focus and paste markers are ignored
+  assert.strictEqual(names('\x1b[<35;10;5M\x1b[I\x1b[O\x1b[200~x\x1b[201~\x1b[B'), 'x down');
+  // a sequence split between two reads is kept for the next one
+  assert.strictEqual(names('\x1b[1;5'), ' |rest "\\u001b[1;5"');
+});
