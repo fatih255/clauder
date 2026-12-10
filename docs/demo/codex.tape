@@ -23,7 +23,7 @@ Type "agentseat codex list"
 Sleep 400ms
 Enter
 Sleep 2.5s
-Screenshot docs/codex-list.png
+Screenshot docs/demo/.frames/codex-list.png
 Type "clear"
 Enter
 Sleep 300ms
@@ -38,30 +38,17 @@ Sleep 1.2s
 Down
 Sleep 600ms
 Enter
-Sleep 1.2s
-Down
-Sleep 400ms
-Down
-Sleep 400ms
-Down
-Sleep 400ms
+Sleep 1.5s
+Screenshot docs/demo/.frames/codex-account.png
 Down
 Sleep 700ms
 Enter
-Sleep 1.2s
+Sleep 2s
+Screenshot docs/demo/.frames/codex-resume.png
+Down
+Sleep 700ms
 Down
 Sleep 900ms
-Screenshot docs/codex-permissions.png
-Enter
-Sleep 1.5s
-Up
-Sleep 400ms
-Up
-Sleep 400ms
-Up
-Sleep 400ms
-Up
-Sleep 800ms
 Enter
 Sleep 4s
 Screenshot docs/demo/.frames/codex-end.png

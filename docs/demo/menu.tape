@@ -27,7 +27,7 @@ Down
 Sleep 600ms
 Type "b"
 Sleep 1.2s
-Screenshot docs/accounts.png
+Screenshot docs/demo/.frames/accounts.png
 Enter
 Sleep 1.5s
 Screenshot docs/account.png

@@ -311,3 +311,24 @@ test('clauder codex is agentseat codex', () => {
   s.clauder(['codex', 'work', 'resume']);
   assert.deepStrictEqual(s.last().args, ['resume']);
 });
+
+test("a codex profile's conversations are listed with the name codex gave them", () => {
+  const codex = require('../lib/providers/codex');
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'agentseat-codex-'));
+  const day = path.join(home, 'sessions', '2026', '12', '10');
+  fs.mkdirSync(day, { recursive: true });
+  const write = (id, lines) => fs.writeFileSync(path.join(day, `rollout-2026-12-10T09-00-00-${id}.jsonl`),
+    lines.map(o => JSON.stringify(o)).join('\n') + '\n');
+  const user = text => ({ type: 'response_item', payload: { type: 'message', role: 'user', content: [{ type: 'input_text', text }] } });
+  write('a', [{ type: 'session_meta', payload: { id: 'a', cwd: home, source: 'cli', git: { branch: 'main' } } },
+    user('<environment_context>x</environment_context>'), user('fix the build')]);
+  write('b', [{ type: 'session_meta', payload: { id: 'b', cwd: home, source: 'cli' } }, user('first words')]);
+  write('c', [{ type: 'session_meta', payload: { id: 'c', cwd: home, source: 'cli' } }, user('<environment_context/>')]);
+  write('d', [{ type: 'session_meta', payload: { id: 'd', cwd: home, source: 'exec' } }, user('a script run')]);
+  fs.writeFileSync(path.join(home, 'session_index.jsonl'), JSON.stringify({ id: 'b', thread_name: 'Old name' }) + '\n'
+    + JSON.stringify({ id: 'b', thread_name: 'Renamed thread' }) + '\n');
+  const list = codex._test.listConversations(home);
+  assert.deepStrictEqual(list.map(c => [c.id, c.title, c.branch]).sort(),
+    [['a', 'fix the build', 'main'], ['b', 'Renamed thread', null]]);
+  fs.rmSync(home, { recursive: true, force: true });
+});

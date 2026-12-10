@@ -28,3 +28,24 @@ for (const c of convs) {
 }
 const bg = convs.filter(c => c.bg).map(c => ({ id: c.id.slice(0, 8), sessionId: c.id, kind: 'background', name: c.title, state: 'done', cwd: c.cwd }));
 fs.writeFileSync('/tmp/demo-bg.json', JSON.stringify(bg));
+
+// Codex conversations of the "work" profile, in its own CODEX_HOME, as Codex writes them.
+const work = path.join(process.env.AGENTSEAT_HOME, 'codex', 'profile-work');
+const codexConvs = [
+  { id: '019a2b3c-4d5e-7f60-8a1b-2c3d4e5f6a70', cwd: `${home}/projects/my-app`, title: 'Write tests for the invoice exporter', ago: 1 },
+  { id: '019a2b3c-4d5e-7f60-8a1b-2c3d4e5f6a71', cwd: `${home}/projects/my-app`, title: 'Why is the CI cache missing on main?', ago: 30 },
+  { id: '019a2b3c-4d5e-7f60-8a1b-2c3d4e5f6a72', cwd: `${home}/projects/api-server`, title: 'Rate limit the public search endpoint', ago: 8 },
+];
+for (const c of codexConvs) {
+  const day = path.join(work, 'sessions', '2026', '12', '10');
+  fs.mkdirSync(day, { recursive: true });
+  const file = path.join(day, `rollout-2026-12-10T09-00-00-${c.id}.jsonl`);
+  fs.writeFileSync(file, [
+    { type: 'session_meta', payload: { id: c.id, cwd: c.cwd, source: 'cli', git: { branch: 'main' } } },
+    { type: 'response_item', payload: { type: 'message', role: 'user', content: [{ type: 'input_text', text: '<environment_context>…</environment_context>' }] } },
+    { type: 'response_item', payload: { type: 'message', role: 'user', content: [{ type: 'input_text', text: c.title }] } },
+    { type: 'response_item', payload: { type: 'message', role: 'assistant', content: [{ type: 'output_text', text: 'On it. '.repeat(300) }] } },
+  ].map(o => JSON.stringify(o)).join('\n') + '\n');
+  const t = new Date(Date.now() - c.ago * 3600 * 1000);
+  fs.utimesSync(file, t, t);
+}
