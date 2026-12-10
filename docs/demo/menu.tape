@@ -3,39 +3,42 @@ Output docs/menu.gif
 Set Shell bash
 Set FontSize 15
 Set Width 1100
-Set Height 640
+Set Height 680
 Set Padding 24
 Set Theme "Catppuccin Mocha"
-Set TypingSpeed 70ms
+Set TypingSpeed 60ms
 
 Hide
-Type "source docs/demo/setup.sh && source /src/docs/demo/conversations.sh"
+Type "source docs/demo/setup.sh"
 Enter
-Wait@180s /^\$$/
+Wait@60s /\$\s*$/
 Show
 
 Sleep 500ms
-Type "clauder"
+Type "agentseat"
 Sleep 400ms
 Enter
-Sleep 1.8s
+Sleep 1.5s
+Screenshot docs/providers.png
+Sleep 500ms
+Enter
+Sleep 1.2s
 Down
-Sleep 700ms
-Down
-Sleep 700ms
-Up
-Sleep 900ms
+Sleep 600ms
 Type "b"
 Sleep 1.2s
+Screenshot docs/accounts.png
+Enter
+Sleep 1.5s
+Screenshot docs/account.png
+Down
+Sleep 700ms
 Enter
 Sleep 2s
 Down
-Sleep 600ms
+Sleep 700ms
 Down
-Sleep 600ms
-Up
-Sleep 600ms
-Up
-Sleep 800ms
+Sleep 900ms
 Enter
-Sleep 7s
+Sleep 4s
+Screenshot docs/demo/.frames/menu-end.png

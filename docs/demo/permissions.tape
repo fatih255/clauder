@@ -1,4 +1,4 @@
-Output docs/bypass.gif
+Output docs/permissions.gif
 
 Set Shell bash
 Set FontSize 15
@@ -6,15 +6,16 @@ Set Width 1100
 Set Height 600
 Set Padding 24
 Set Theme "Catppuccin Mocha"
-Set TypingSpeed 70ms
+Set TypingSpeed 60ms
 
 Hide
 Type "source docs/demo/setup.sh"
 Enter
+Wait@60s /\$\s*$/
 Show
 
 Sleep 500ms
-Type "clauder bypass"
+Type "agentseat claude permissions"
 Sleep 400ms
 Enter
 Sleep 1.2s
@@ -30,7 +31,8 @@ Space
 Sleep 700ms
 Enter
 Sleep 1.2s
-Type "clauder alice"
+Type "agentseat claude alice"
 Sleep 400ms
 Enter
-Sleep 7s
+Sleep 4s
+Screenshot docs/demo/.frames/permissions-end.png

@@ -1,11 +1,20 @@
 {
-  "name": "clauder",
-  "version": "1.0.0",
-  "description": "Launch Claude Code with different accounts' OAuth tokens",
+  "name": "agentseat",
+  "version": "2.0.0",
+  "description": "Start Claude Code or Codex as one of your accounts: pick the assistant, then the account",
   "bin": {
+    "agentseat": "bin/agentseat.js",
     "clauder": "bin/clauder.js"
   },
-  "files": ["bin"],
+  "files": ["bin", "lib"],
+  "scripts": {
+    "test": "node --test test/cli.test.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fatih255/agentseat.git"
+  },
+  "keywords": ["claude", "claude-code", "codex", "accounts", "cli"],
   "license": "MIT",
   "private": true,
   "engines": { "node": ">=18" }
