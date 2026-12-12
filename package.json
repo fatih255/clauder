@@ -12,7 +12,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/fatih255/agentseat.git"
+    "url": "git+https://github.com/fatih-inci/agentseat.git"
   },
   "keywords": ["claude", "claude-code", "codex", "accounts", "cli"],
   "license": "MIT",

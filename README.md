@@ -21,7 +21,7 @@ You need Node.js 18 or newer, plus [Claude Code](https://code.claude.com/docs/en
 [Codex](https://learn.chatgpt.com/docs/cli). It runs on Windows, macOS and Linux.
 
 ```sh
-npm install -g github:fatih255/agentseat
+npm install -g github:fatih-inci/agentseat
 ```
 
 Run it again to update. `npm uninstall -g agentseat` removes it.
@@ -116,7 +116,7 @@ AgentSeat exits with the assistant's own exit code, and says so clearly when `cl
 
 ```sh
 npm uninstall -g clauder
-npm install -g github:fatih255/agentseat
+npm install -g github:fatih-inci/agentseat
 ```
 
 Your accounts and their bypass settings are read from `~/.clauder` (or `CLAUDER_HOME`) as they
