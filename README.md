@@ -138,3 +138,7 @@ against its owner's limits.
 npm test                  # runs both commands against stand-in claude and codex programs
 sh docs/demo/record.sh    # re-records the README pictures with VHS in Docker
 ```
+
+---
+
+Made by [Fatih İnci](https://fatihinci.com).
